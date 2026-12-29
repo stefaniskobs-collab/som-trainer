@@ -5,3 +5,5 @@ build-app.js
 check-*.js
 short-guide.js
 publish.sh
+img/*.png
+webp.js
