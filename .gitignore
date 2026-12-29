@@ -1,0 +1,7 @@
+# only the website itself is published; the sources stay on the computer
+content/
+*-BRIEF.md
+build-app.js
+check-*.js
+short-guide.js
+publish.sh
