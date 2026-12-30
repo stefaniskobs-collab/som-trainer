@@ -1,7 +1,7 @@
 # SoM Trainer
 
 A study app for Strength of Materials theory, in English and Romanian:
-idea → lesson → quiz → write it down → mark.
+idea → idea quiz → lesson → quiz → write it down → mark.
 
 Open it here: https://stefaniskobs-collab.github.io/som-trainer/
 

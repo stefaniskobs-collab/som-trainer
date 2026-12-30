@@ -86,3 +86,11 @@ main.idea,main.subjects:has(.ideas){max-width:1000px}
 .pl{display:inline-flex;align-items:center;gap:8px;margin-left:auto}.pl i{width:0;height:0;border:6px solid transparent;border-left:9px solid var(--navy);border-right:0}.pl.on i{border:0;width:9px;height:11px;background:linear-gradient(90deg,var(--navy) 0 3px,transparent 3px 6px,var(--navy) 6px)}
 .hd{fill:#1c232d14;stroke:var(--navy);stroke-width:1.5;stroke-dasharray:3 3;cursor:grab;touch-action:none}.hd:active{cursor:grabbing}
 @media(max-width:820px){.ideas section{grid-template-columns:minmax(0,1fr);padding:16px 14px}.viz{max-width:460px}}
+
+/* idea quiz */
+.lock.many .pins{flex:1 1 auto;flex-wrap:nowrap;gap:3px}.lock.many .pins i{flex:1 1 0;max-width:7px;width:auto;height:24px;border-radius:3px}.lock.many .pins i::after{left:1px;right:1px;bottom:1px;height:5px;border-radius:2px}.lock.many .pins .set::after{height:22px}
+.quiz .viz{max-width:440px;margin:14px auto 0}.viz.todo .out,.viz.todo.end .ctl{display:none}.viz.todo.end .out{display:block}.viz.todo .ctl{margin-top:12px}
+.pics button{position:relative;padding:8px}.pics kbd{position:absolute;left:8px;top:8px}.pics svg{display:block;width:100%;max-width:230px;height:auto;margin:0 auto}.pics.wide button{padding-left:44px}.pics.wide kbd{left:10px;top:50%;transform:translateY(-50%)}.pics.wide svg{max-width:330px}
+.sorts{display:grid;gap:8px;margin-top:16px}.sorts>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(118px,auto) minmax(118px,auto);gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}.sorts>div:first-child{border-top:0}.sorts button{min-height:44px}.sorts button:disabled{cursor:default;color:inherit}
+.recall .ideas,.play .ideas{margin-top:16px}
+@media(max-width:820px){.pics,.opts.short{grid-template-columns:repeat(2,minmax(0,1fr))}.pics.wide{grid-template-columns:minmax(0,1fr)}.sorts:not(.short)>div{grid-template-columns:1fr 1fr}.sorts:not(.short) span:first-child{grid-column:1/-1}.sorts.short>div{grid-template-columns:minmax(0,1fr) 104px 104px}.recall .viz.still svg{max-height:210px}.recall>.eyebrow:has(~.lock),.recall>h1:has(~.lock){display:none}}

@@ -8,7 +8,7 @@ const TX = {
     start: 'Start', resume: 'Continue', review: 'Review', again: 'Practise again', doneToday: 'Done today', allDone: 'Today’s plan: done.', ahead: 'Next subject now',
     coreOnly: 'short answer only', behind: 'Too much for today → marked subjects: only the short answer, proofs later.',
     mockItem: n => `Mock exam, ${n} subjects`, sleep: 'Last day: stop early, sleep a full night → better memory.',
-    steps: ['Idea', 'Lesson', 'Quiz', 'Proof', 'Write it down', 'Mark'], ideaHint: 'First only the idea, nothing to memorise. Move the sliders. The drawings exaggerate: real deformations are too small to see.', tryIt: 'Try', play: 'Play', toLesson: 'To the lesson', theIdea: 'Idea', subject: 'Subject', prev: 'Back', quit: 'Save and leave',
+    steps: ['Idea', 'Idea quiz', 'Lesson', 'Quiz', 'Proof', 'Write it down', 'Mark'], ideaHint: 'First only the idea, nothing to memorise. Move the sliders. The drawings exaggerate: real deformations are too small to see.', tryIt: 'Try', play: 'Play', toLesson: 'To the lesson', theIdea: 'Idea', recall: 'Idea quiz', toRecall: 'Start the idea quiz', sortP: 'Tap the right one on each row.', picsP: 'Tap the right picture.', setP: 'Use the controls under the drawing, then check.', check: 'Check', again: 'Show the idea again', subject: 'Subject', prev: 'Back', quit: 'Save and leave',
     readHint: 'Read once, slowly. Each proof line: say why, out loud. Do not copy.',
     quiz: 'Quiz', toQuiz: 'Start the quiz', wrongP: 'One is false. Tap it.', matchP: 'Tap one on the left, then its pair.', orderP: 'Tap the proof steps in order. 1 slip allowed.', early: 'Not yet: another step comes first.',
     yes: 'Right.', no: 'Not this one.', comes: 'It comes back later.', cont: 'Next', finish: 'Finish', inRow: n => `${n} in a row`, locked: 'Locked in', first: (a, b) => `Right first time: ${a} / ${b}`, bestRun: n => `Longest run: ${n}`, look: 'Look again', mix: 'Mixed quiz', mixItem: n => `Mixed quiz: ${n} questions, earlier subjects`,
@@ -31,7 +31,7 @@ const TX = {
     start: 'Începe', resume: 'Continuă', review: 'Repetă', again: 'Exersează din nou', doneToday: 'Făcute astăzi', allDone: 'Planul de astăzi: gata.', ahead: 'Subiectul următor, acum',
     coreOnly: 'doar răspunsul scurt', behind: 'Prea mult pentru astăzi → subiectele marcate: doar răspunsul scurt, demonstrațiile mai târziu.',
     mockItem: n => `Simulare de examen, ${n} subiecte`, sleep: 'Ultima zi: oprește-te devreme, dormi toată noaptea → memorie mai bună.',
-    steps: ['Ideea', 'Lecția', 'Quiz', 'Demonstrație', 'Scrie pe foaie', 'Corectează'], ideaHint: 'Întâi doar ideea, fără nimic de memorat. Mișcă cursoarele. Desenele exagerează: deformațiile reale sunt prea mici ca să se vadă.', tryIt: 'Încearcă', play: 'Redă', toLesson: 'La lecție', theIdea: 'Ideea', subject: 'Subiectul', prev: 'Înapoi', quit: 'Salvează și ieși',
+    steps: ['Ideea', 'Quiz idei', 'Lecția', 'Quiz', 'Demonstrație', 'Scrie pe foaie', 'Corectează'], ideaHint: 'Întâi doar ideea, fără nimic de memorat. Mișcă cursoarele. Desenele exagerează: deformațiile reale sunt prea mici ca să se vadă.', tryIt: 'Încearcă', play: 'Redă', toLesson: 'La lecție', theIdea: 'Ideea', recall: 'Quiz idei', toRecall: 'Încep quizul despre idei', sortP: 'Atinge varianta corectă pe fiecare rând.', picsP: 'Atinge desenul corect.', setP: 'Folosește comenzile de sub desen, apoi verifică.', check: 'Verifică', again: 'Arată din nou ideea', subject: 'Subiectul', prev: 'Înapoi', quit: 'Salvează și ieși',
     readHint: 'Citește o dată, încet. Fiecare rând din demonstrație: spune de ce, cu voce tare. Nu copia.',
     quiz: 'Quiz', toQuiz: 'Încep quizul', wrongP: 'Una este falsă. Atinge-o.', matchP: 'Atinge unul din stânga, apoi perechea lui.', orderP: 'Atinge pașii demonstrației în ordine. 1 greșeală permisă.', early: 'Încă nu: alt pas vine înainte.',
     yes: 'Corect.', no: 'Nu este bine.', comes: 'Revine mai târziu.', cont: 'Următoarea', finish: 'Termină', inRow: n => `${n} la rând`, locked: 'Fixat', first: (a, b) => `Corecte din prima: ${a} / ${b}`, bestRun: n => `Cea mai lungă serie: ${n}`, look: 'Mai uită-te o dată', mix: 'Quiz mixt', mixItem: n => `Quiz mixt: ${n} întrebări, subiecte anterioare`,
@@ -88,7 +88,8 @@ const due = n => { // first review after 1 day, second 2 days later; a missed mu
   const d = plus(e.d, e.core === 100 && k === 2 ? 2 : 1); return d <= lastDay ? d : e.d < lastDay ? lastDay : null;
 };
 const level = n => { const l = log(n); if (!l.length) return 0; const e = l[l.length - 1]; return e.core < 100 ? 1 : e.all < 90 ? 2 : 3; };
-const minutes = (n, kind, core) => kind === 'first' ? (S(n).idea ? IDEA_MIN : 0) + QUIZ_MIN + (core ? 15 : proof(n) ? 40 : 25) : stage(n) > 1 ? 8 : 15;
+const memoMin = n => S(n).recall ? Math.round(S(n).recall.length / 5) : 0;
+const minutes = (n, kind, core) => kind === 'first' ? (S(n).idea ? IDEA_MIN : 0) + memoMin(n) + QUIZ_MIN + (core ? 15 : proof(n) ? 40 : 25) : stage(n) > 1 ? 8 : 15;
 const mix = n => n * 7 % 26; // fixed shuffle, so neighbours in the list come from different families
 const deck = () => { const d = today(), a = []; for (let n = 1; n <= 26; n++) if (log(n).length) S(n).cards.forEach((c, i) => { const id = n + '.' + i, h = st.cards[id]; if (!h || h.d !== d || !h.ok) a.push({ id, n, i, w: !h ? 1 : !h.ok ? 0 : 2 + num(h.d) }); }); return a.sort((x, y) => x.w - y.w || x.i - y.i || mix(x.n) - mix(y.n)); };
 const todo = () => {
@@ -98,40 +99,47 @@ const todo = () => {
   const mock = diff(d, st.exam) <= 3 && diff(d, st.exam) > 0 && order.some(n => log(n).length) && !st.mocks.some(x => x.d === d);
   let sum = reviews.reduce((a, r) => a + r.min, 0) + (mixed ? MIXED_MIN : 0) + (mock ? st.per * 25 : 0), behind = false;
   const spent = order.reduce((a, n) => a + log(n).filter(e => e.d === d).reduce((b, e) => b + (e.kind === 'first' ? minutes(n, 'first') : 12), 0), 0);
-  const fresh = order.filter(n => !log(n).length && m[n] <= k).map(n => { let core = false, min = minutes(n, 'first'); if (sum + spent + min > st.hours * 60 && proof(n)) { core = behind = true; min = minutes(n, 'first', true); } sum += min; return { n, kind: 'first', core, min }; });
+  let extra = order.reduce((a, n) => a + (log(n).some(e => e.d === d && e.kind === 'first') ? memoMin(n) : 0), 0); // the idea quiz never pushes a proof out of the day
+  const fresh = order.filter(n => !log(n).length && m[n] <= k).map(n => { let core = false, min = minutes(n, 'first'); extra += memoMin(n); if (sum + spent + min - extra > st.hours * 60 && proof(n)) { core = behind = true; min = minutes(n, 'first', true); } sum += min; return { n, kind: 'first', core, min }; });
   return { reviews, fresh, mixed, mock, sum, behind, done: order.filter(n => log(n).some(e => e.d === d)), next: order.find(n => !log(n).length) };
 };
 
 // ---------- quiz ----------
-// Question id: "16.3" = question 3 of subject 16, "16.o0" = put its proof 0 in order.
+// Question id: "16.3" = question 3 of subject 16, "16.o0" = put its proof 0 in order, "16.i3" = question 3 of its idea quiz.
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const quizQ = id => { const [n, i] = id.split('.'), s = S(+n); if (i[0] !== 'o') return { n: +n, ...s.quiz[+i] }; const d = s.ladders[+i.slice(1)]; return { n: +n, t: 'order', q: d.title, steps: d.steps, free: d.free }; };
+const quizQ = id => { const [n, i] = id.split('.'), s = S(+n); if (i[0] === 'i') return { n: +n, ...s.recall[+i.slice(1)] }; if (i[0] !== 'o') return { n: +n, ...s.quiz[+i] }; const d = s.ladders[+i.slice(1)]; return { n: +n, t: 'order', q: d.title, steps: d.steps, free: d.free }; };
 const weight = id => { const h = st.q[id]; return !h ? 1 : !h.ok ? 0 : 2 + num(h.d); }; // missed first, then new, then oldest
 const byWeight = ids => shuffle(ids).sort((a, b) => weight(a) - weight(b));
 const subjectIds = (n, core) => { // one proof, the match, and the rest from the pool; the proof comes last
   const all = byWeight(S(n).quiz.map((_, i) => n + '.' + i)), match = all.filter(id => quizQ(id).t === 'match'), rest = all.filter(id => !match.includes(id)), order = core ? [] : byWeight(S(n).ladders.map((_, i) => n + '.o' + i)).slice(0, 1);
   const pick = rest.slice(0, QUIZ - match.length - order.length); return [...pick.slice(0, 3), ...match, ...pick.slice(3), ...order];
 };
+const recallIds = n => { const s = S(n), part = x => s.idea.slice(0, x.i[0]).filter(y => y.h).length; return byWeight(s.recall.map((_, i) => n + '.i' + i)).map((id, k) => [part(quizQ(id)), k, id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]); }; // all questions, chapter by chapter, shuffled inside each chapter
 const mixIds = () => { // earlier subjects only, one question from each in turn
   const d = today(), g = PLAN.flat().filter(n => log(n).length && log(n)[0].d < d).map(n => byWeight(S(n).quiz.map((_, i) => n + '.' + i))).sort((a, b) => weight(a[0]) - weight(b[0])), out = [];
   for (let r = 0; r < 10 && out.length < MIXED; r++) for (const a of g) if (out.length < MIXED && a[r]) out.push(a[r]); return out;
 };
-const deal = id => { const x = quizQ(id), k = (x.steps || x.p || x.o).length; return { id, perm: shuffle([...Array(k).keys()]), got: [], slips: 0 }; };
+const deal = id => { const x = quizQ(id), k = (x.steps || x.p || x.o || []).length; if (x.t === 'set') delete VIZ.state[x.id + '?']; return { id, perm: shuffle([...Array(k).keys()]), got: [], slips: 0 }; };
 const newGame = (key, ids) => ({ key, d: today(), all: ids.length, queue: ids, miss: [], right: 0, run: 0, best: 0, at: deal(ids[0]) });
-const G = () => view === 'play' ? st.play : st.cur.game;
+const G = () => view === 'play' ? st.play : st.cur.step === 'recall' ? st.cur.memo : st.cur.game;
 const settle = ok => { // the first answer counts for the score; a missed question goes to the back of the queue
   const g = G(), id = g.at.id, first = !g.miss.includes(id); g.at.ok = ok;
   if (first) st.q[id] = { d: today(), ok }; if (ok) { g.right++; g.run++; g.best = Math.max(g.best, g.run); } else { g.run = 0; if (first) g.miss.push(id); }
 };
 const padlock = shut => `<svg class="padlock ${shut ? 'shut' : ''}" viewBox="0 0 48 60" aria-hidden="true"><path class="shackle" d="M13 32V17a11 11 0 0 1 22 0v15"/><rect x="5" y="27" width="38" height="29" rx="6"/><path class="hole" d="M24 38v8"/></svg>`;
+const brief = a => a.every(o => String(o).replace(/<[^>]*>|&#?\w+;/g, '').length < 11) ? 'short' : ''; // short answers go side by side, also on a phone
 const game = (t, g, after) => {
-  const pins = `<div class="lock" role="img" aria-label="${g.right} / ${g.all}">${padlock(g.over)}<div class="pins">${Array.from({ length: g.all }, (_, i) => `<i class="${i < g.right ? 'set' : ''} ${g.at && g.at.ok && i === g.right - 1 ? 'new' : ''}"></i>`).join('')}</div><span>${g.run > 1 && !g.over ? t.inRow(g.run) : ''}</span></div>`;
-  if (g.over) return `${pins}<h1>${t.locked}</h1><p class="big">${t.first(g.all - g.miss.length, g.all)}<br>${t.bestRun(g.best)}</p>${g.miss.length ? `<h2>${t.look}</h2><ul class="miss">${g.miss.map(id => { const x = quizQ(id); return `<li><b>${x.q}</b><br>${x.t === 'pick' ? x.o[0] + '. ' : ''}${x.why || x.steps.map(y => y.do).join(' → ')}</li>`; }).join('')}</ul>` : ''}<div class="acts foot">${after}</div>`;
-  const a = g.at, x = quizQ(a.id), end = a.ok !== undefined; let body, ask = { wrong: t.wrongP, match: t.matchP, order: t.orderP }[x.t] || '';
-  if (x.t === 'pick' || x.t === 'wrong') body = `<div class="opts">${a.perm.map((o, i) => `<button data-act="answer" data-o="${o}" data-key="${i + 1}" ${end ? 'disabled' : ''} class="${end ? (o === 0 ? 'right' : o === a.pick ? 'bad' : 'dim') : ''}"><kbd>${i + 1}</kbd><span>${x.o[o]}</span></button>`).join('')}</div>`;
+  const pins = `<div class="lock ${g.all > 14 ? 'many' : ''}" role="img" aria-label="${g.right} / ${g.all}">${padlock(g.over)}<div class="pins">${Array.from({ length: g.all }, (_, i) => `<i class="${i < g.right ? 'set' : ''} ${g.at && g.at.ok && i === g.right - 1 ? 'new' : ''}"></i>`).join('')}</div><span>${g.run > 1 && !g.over ? t.inRow(g.run) : ''}</span></div>`;
+  if (g.over) return `${pins}<h1>${t.locked}</h1><p class="big">${t.first(g.all - g.miss.length, g.all)}<br>${t.bestRun(g.best)}</p>${g.miss.length ? `<h2>${t.look}</h2><ul class="miss">${g.miss.map(id => { const x = quizQ(id); return `<li><b>${x.q}</b><br>${x.t === 'pick' ? x.o[0] + (/[.!?]$/.test(x.o[0]) ? ' ' : '. ') : ''}${x.why || x.steps.map(y => y.do).join(' → ')}</li>`; }).join('')}</ul>` : ''}<div class="acts foot">${after}</div>`;
+  const a = g.at, x = quizQ(a.id), end = a.ok !== undefined; let body, ask = { wrong: t.wrongP, match: t.matchP, order: t.orderP, sort: t.sortP, pics: t.picsP, set: t.setP }[x.t] || ''; VIZ.setLang(st.lang);
+  if (x.t === 'pick' || x.t === 'wrong') body = `<div class="opts ${x.i ? brief(x.o) : ''}">${a.perm.map((o, i) => `<button data-act="answer" data-o="${o}" data-key="${i + 1}" ${end ? 'disabled' : ''} class="${end ? (o === 0 ? 'right' : o === a.pick ? 'bad' : 'dim') : ''}"><kbd>${i + 1}</kbd><span>${x.o[o]}</span></button>`).join('')}</div>`;
+  if (x.t === 'pics') body = `<div class="opts pics ${x.box && x.box[2] > 3 * x.box[3] ? 'wide' : ''}">${a.perm.map((o, i) => `<button data-act="answer" data-o="${o}" data-key="${i + 1}" ${end ? 'disabled' : ''} class="${end ? (o === 0 ? 'right' : o === a.pick ? 'bad' : 'dim') : ''}"><kbd>${i + 1}</kbd>${VIZ.snap(x.id, x.o[o], { hide: x.hide, box: x.box, put: '' })}</button>`).join('')}</div>`;
+  if (x.t === 'sort') body = `<div class="sorts ${brief(x.p.map(p => p[0]))}">${a.perm.map(j => { const done = a.got.includes(j), bad = (a.no || []).includes(j); return `<div class="${done ? 'done' : ''}"><span>${x.p[j][0]}</span>${x.b.map((b, k) => `<button data-act="sort" data-j="${j}" data-k="${k}" ${done ? 'disabled' : ''} class="${done ? (x.p[j][1] === k ? 'right' : bad ? 'bad' : 'dim') : ''}">${b}</button>`).join('')}</div>`; }).join('')}</div>`;
+  if (x.t === 'set') body = `<figure class="viz todo ${end ? 'end' : ''}" data-viz="${x.id}?" ${end || !x.hide ? '' : `data-hide="${x.hide}"`}></figure>${end ? '' : `<div class="acts">${btn('check', t.check, 'main')}</div>`}`;
+  if (x.pic) body = `<figure class="viz still">${VIZ.snap(x.pic.id, x.pic.v, { hide: end ? '' : x.pic.hide })}</figure>${body}`;
   if (x.t === 'match') { const cell = (s, j) => `<button data-act="pair" data-s="${s}" data-j="${j}" ${a.got.includes(j) ? 'disabled' : ''} class="${a.got.includes(j) ? 'right' : a.sel && a.sel[0] === s && a.sel[1] === j ? 'sel' : a.bad && a.bad[s] === j ? 'bad' : ''}">${a.got.includes(j) ? `<kbd>${a.got.indexOf(j) + 1}</kbd>` : ''}<span>${x.p[j][s]}</span></button>`; body = `<div class="pairs"><div>${x.p.map((_, j) => cell(0, j)).join('')}</div><div>${a.perm.map(j => cell(1, j)).join('')}</div></div>`; }
   if (x.t === 'order') body = `<ol class="ladder placed">${a.got.map(j => `<li><div class="do">${x.steps[j].do}</div><div class="ln tex">${x.steps[j].tex}</div></li>`).join('')}</ol><div class="opts one">${a.perm.filter(j => !a.got.includes(j)).map(j => `<button data-act="place" data-j="${j}" class="${a.bad === j ? 'bad' : ''}"><span>${x.steps[j].do}</span></button>`).join('')}</div>${a.bad !== undefined && !end ? `<p class="note warn">${t.early}</p>` : ''}`;
-  return `${pins}<div class="quiz">${view === 'play' ? `<p class="eyebrow">${t.subject} ${x.n}. ${S(x.n).title}</p>` : ''}<h2 class="qq">${x.q}</h2>${ask ? `<p class="hint">${ask}</p>` : ''}${body}<div aria-live="polite">${end ? `<div class="note ${a.ok ? 'good' : 'warn'}"><b>${a.ok ? t.yes : t.no}</b> ${x.why || ''}${a.ok ? '' : ` <i>${t.comes}</i>`}</div><div class="acts">${btn('nextq', g.queue.length === 1 && a.ok ? t.finish : t.cont, 'main')}</div>` : ''}</div></div>`;
+  return `${pins}<div class="quiz">${view === 'play' ? `<p class="eyebrow">${t.subject} ${x.n}. ${S(x.n).title}</p>` : ''}<h2 class="qq">${x.q}</h2>${ask ? `<p class="hint">${ask}</p>` : ''}${body}<div aria-live="polite">${end ? `<div class="note ${a.ok ? 'good' : 'warn'}"><b>${a.ok ? t.yes : t.no}</b> ${x.why || ''}${a.ok ? '' : ` <i>${t.comes}</i>`}</div><div class="acts">${btn('nextq', g.queue.length === 1 && a.ok ? t.finish : t.cont, 'main')}${x.i && !ui.again ? btn('again', t.again) : ''}</div>` : ''}</div></div>${end && x.i && ui.again ? `<div class="ideas">${idea(t, S(x.n), x.i[0] - 1)}</div>` : ''}`;
 };
 
 // ---------- screens ----------
@@ -157,7 +165,7 @@ const screens = {
   },
   subjects() {
     const t = T();
-    if (ui.idea) { const s = S(ui.idea); return `${backbar(t)}<h1>${s.n}. ${s.title}</h1>${ideas(t, s)}`; }
+    if (ui.idea) { const s = S(ui.idea); return `${backbar(t, s.recall ? btn('memo', t.recall, '', `data-n="${s.n}"`) : '')}<h1>${s.n}. ${s.title}</h1>${ideas(t, s)}${s.recall ? `<div class="foot">${btn('memo', t.toRecall, 'main', `data-n="${s.n}"`)}</div>` : ''}`; }
     if (ui.guide) { const s = S(ui.guide); return `${backbar(t)}<h1>${s.n}. ${s.title}</h1><article class="guide">${s.full}</article>`; }
     return FAMILIES.map(f => `<section class="fam"><h2>${f[st.lang][0]}</h2><p class="idea">${t.idea}: ${f[st.lang][1]}</p><ol class="list">${f.s.map(n => `<li><span class="n l${level(n)}">${n}</span><span class="t">${S(n).title}<small>${t.st[level(n)]}${due(n) ? ' · ' + t.next(niceDate(due(n))).toLowerCase() : ''}${(st.games[n] || []).length ? ` · ${t.quiz.toLowerCase()} ${(g => g.ok + '/' + g.of)(st.games[n][st.games[n].length - 1])}` : ''}</small></span>${S(n).idea ? btn('idea', t.theIdea, '', `data-n="${n}"`) : ''}${btn('guide', t.openGuide, '', `data-n="${n}"`)}${log(n).length ? btn('solo', t.quiz, '', `data-n="${n}"`) : ''}${btn('open', log(n).length ? t.again : t.learn, 'go', `data-n="${n}" data-kind="${log(n).length ? 'review' : 'first'}"`)}</li>`).join('')}</ol></section>`).join('');
   },
@@ -177,19 +185,21 @@ const screens = {
     const t = T();
     return `<h1>${t.settings}</h1><div class="form"><label>${t.exam}<input type="date" data-set="exam" value="${st.exam}"></label><label>${t.startD}<input type="date" data-set="start" value="${st.start}"></label><label>${t.per}<input type="number" min="1" max="6" data-set="per" value="${st.per}"></label><label>${t.hours}<input type="number" min="1" max="14" step="0.5" data-set="hours" value="${st.hours}"></label></div><h2>${t.data}</h2><p>${t.local}</p><p class="acts">${btn('export', t.exp)}<label class="file">${t.imp}<input type="file" accept="application/json" data-import></label>${btn('reset', t.reset, 'bad')}</p>`;
   },
-  play() { const t = T(), g = st.play, mix = g.key === 'mix'; return `${backbar(t, `<b>${mix ? t.mix : t.quiz}</b>`)}${game(t, g, btn('leave', mix ? t.back : t.subjects, 'main'))}`; },
+  play() { const t = T(), g = st.play, mix = g.key === 'mix'; return `${backbar(t, `<b>${mix ? t.mix : String(g.key)[0] === 'i' ? t.recall : t.quiz}</b>`)}${game(t, g, btn('leave', mix ? t.back : t.subjects, 'main'))}`; },
   session() {
     const t = T(), c = st.cur, s = c.n ? S(c.n) : null, i = STEPS.indexOf(c.step), been = trail(c).map(h => h.step);
-    const steps = c.mock ? '' : `<ol class="steps">${t.steps.map((x, j) => j !== i && ((j === 0 && !s.idea) || (j === 3 && (!s.ladders.length || c.core)) || (j < 4 && c.kind !== 'first')) ? '' : `<li ${j === i ? 'aria-current="step"' : ''} class="${j < i ? 'past' : ''}">${j < i && been.includes(STEPS[j]) ? btn('jump', x, '', `data-v="${STEPS[j]}"`) : x}</li>`).join('')}</ol>`;
+    const steps = c.mock ? '' : `<ol class="steps">${t.steps.map((x, j) => j !== i && ((j === 0 && !s.idea) || (j === 1 && !s.recall) || (j === 4 && (!s.ladders.length || c.core)) || (j < 5 && c.kind !== 'first')) ? '' : `<li ${j === i ? 'aria-current="step"' : ''} class="${j < i ? 'past' : ''}">${j < i && been.includes(STEPS[j]) ? btn('jump', x, '', `data-v="${STEPS[j]}"`) : x}</li>`).join('')}</ol>`;
     const head = `${backbar(t, btn('quit', t.quit))}${steps}${s && c.step !== 'blank' ? `<p class="eyebrow">${t.subject} ${c.n}</p><h1>${s.title}</h1>` : ''}`;
     return head + flow[c.step](t, c, s);
   },
 };
 const backbar = (t, right = '') => `<div class="backbar">${btn('back', `<span aria-hidden="true">←</span> ${t.prev}`, 'back')}${right}</div>`; // stays in view while the page scrolls
 const item = (t, k) => `${k.k === 'sketch' ? `<b class="sk">${t.sketch}:</b> ` : ''}${k.t}${k.core ? ` <em>${t.core}</em>` : ''}`; // one checklist line
-const ideas = (t, s) => `<p class="note">${t.ideaHint}</p><div class="ideas">${s.idea.map((x, i) => `${x.h ? `<h2>${x.h}</h2>` : ''}<section><div><h3><span class="n">${i + 1}</span><span>${x.t}</span></h3>${x.p.map(p => `<p>${p}</p>`).join('')}<p class="try"><b>${t.tryIt}:</b> ${x.try}</p></div><figure class="viz" data-viz="${s.n}.${i + 1}"></figure></section>`).join('')}</div>`;
+const idea = (t, s, i) => { const x = s.idea[i]; return `<section><div><h3><span class="n">${i + 1}</span><span>${x.t}</span></h3>${x.p.map(p => `<p>${p}</p>`).join('')}<p class="try"><b>${t.tryIt}:</b> ${x.try}</p></div><figure class="viz" data-viz="${s.n}.${i + 1}"></figure></section>`; };
+const ideas = (t, s) => `<p class="note">${t.ideaHint}</p><div class="ideas">${s.idea.map((x, i) => (x.h ? `<h2>${x.h}</h2>` : '') + idea(t, s, i)).join('')}</div>`;
 const flow = {
-  idea: (t, c, s) => `${ideas(t, s)}<div class="foot">${btn('step', t.toLesson, 'main', 'data-v="read"')}</div>`,
+  idea: (t, c, s) => `${ideas(t, s)}<div class="foot">${s.recall ? btn('step', c.memo && !c.memo.over ? t.resume : t.toRecall, 'main', 'data-v="recall"') : ''}${btn('step', t.toLesson, s.recall ? '' : 'main', 'data-v="read"')}</div>`,
+  recall: (t, c) => game(t, c.memo, btn('step', t.toLesson, 'main', 'data-v="read"')),
   read: (t, c, s) => `<p class="note">${t.readHint}</p><article class="guide">${s.full}</article><div class="foot">${btn('step', c.game ? t.resume : t.toQuiz, 'main', 'data-v="game"')}</div>`,
   game: (t, c, s) => game(t, c.game, s.ladders.length && !c.core ? btn('step', t.toProof, 'main', 'data-v="proof"') : btn('step', t.toBlank, 'main', 'data-v="blank"')),
   proof(t, c, s) {
@@ -218,12 +228,12 @@ save();
 const render = (keep, y = 0) => { document.documentElement.lang = st.lang; top_(); $('#app').innerHTML = (screens[view] || screens.today)(); $('#app').className = view + (view === 'session' ? ' ' + st.cur.step : ''); if (!keep) scrollTo(0, y); tick(); VIZ.mount($('#app'), st.lang, T().play); };
 const tick = () => { const c = $('#clock'); if (!c || !st.cur) return; const s = Math.floor((Date.now() - st.cur.t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 setInterval(tick, 1000);
-const STEPS = ['idea', 'read', 'game', 'proof', 'blank', 'mark', 'result'];
-const trail = c => c.hist || (c.hist = !c.step || c.kind !== 'first' ? [] : STEPS.slice(0, STEPS.indexOf(c.step)).filter(v => v === 'idea' ? S(c.n).idea : v !== 'proof' || (proof(c.n) && !c.core)).map(step => ({ step }))); // the steps behind the current one; older saved progress has no list yet
+const STEPS = ['idea', 'recall', 'read', 'game', 'proof', 'blank', 'mark', 'result'];
+const trail = c => c.hist || (c.hist = !c.step || c.kind !== 'first' ? [] : STEPS.slice(0, STEPS.indexOf(c.step)).filter(v => v === 'idea' ? S(c.n).idea : v === 'recall' ? c.memo : v !== 'proof' || (proof(c.n) && !c.core)).map(step => ({ step }))); // the steps behind the current one; older saved progress has no list yet
 const goStep = v => {
   const c = st.cur, h = trail(c); if (c.step) h.push({ step: c.step, lad: c.lad, rung: c.rung, n: c.n, at: c.at, res: c.res, y: scrollY });
   if (c.step === 'blank') c.spent = Date.now() - c.t0; if (c.step === 'result') { c.ticks = []; c.spent = 0; if (v === 'proof') c.saved = []; }
-  Object.assign(c, { step: v, lad: 0, rung: 0 }); if (v === 'blank') c.t0 = Date.now() - (c.spent || 0); if (v === 'game' && !c.game) c.game = newGame(c.n, subjectIds(c.n, c.core)); ui = {};
+  Object.assign(c, { step: v, lad: 0, rung: 0 }); if (v === 'blank') c.t0 = Date.now() - (c.spent || 0); if (v === 'game' && !c.game) c.game = newGame(c.n, subjectIds(c.n, c.core)); if (v === 'recall' && (!c.memo || c.memo.over)) c.memo = newGame('i' + c.n, recallIds(c.n)); ui = {};
 };
 const goBack = () => { // one step back, nothing is lost; gives the scroll position there, or null when there is nothing behind
   const c = st.cur, up = ui.y || 0;
@@ -254,8 +264,11 @@ const acts = {
   leave() { const mix = st.play.key === 'mix'; if (st.play.over || !mix) st.play = null; view = mix ? 'today' : 'subjects'; ui = {}; },
   answer(d) { const a = G().at; if (a.ok !== undefined) return true; a.pick = +d.o; settle(a.pick === 0); return true; },
   pair(d) { const a = G().at, s = +d.s, j = +d.j; a.bad = undefined; if (!a.sel || a.sel[0] === s) { a.sel = [s, j]; return true; } const o = a.sel[1]; a.sel = undefined; if (o === j) { a.got.push(j); if (a.got.length === a.perm.length) settle(a.slips === 0); } else { a.slips++; a.bad = s ? [o, j] : [j, o]; } return true; },
+  sort(d) { const a = G().at, j = +d.j; if (quizQ(a.id).p[j][1] !== +d.k) { a.slips++; (a.no = a.no || []).push(j); } a.got.push(j); if (a.got.length === a.perm.length) settle(a.slips === 0); return true; },
+  check() { const a = G().at, x = quizQ(a.id), v = VIZ.state[x.id + '?']; settle(Object.entries(x.goal).every(([k, w]) => Array.isArray(w) ? v[k] >= w[0] && v[k] <= w[1] : v[k] === w)); if (!a.ok) Object.entries(x.goal).forEach(([k, w]) => { v[k] = Array.isArray(w) ? (w[0] === VIZ.V[x.id].c.find(c => c.k === k).min ? w[0] : w[1]) : w; }); return true; }, // a wrong setting is replaced by the right one
+  again() { ui.again = true; return true; }, memo(d) { st.play = newGame('i' + d.n, recallIds(+d.n)); view = 'play'; ui = {}; },
   place(d) { const a = G().at, x = quizQ(a.id), j = +d.j, early = a.perm.some(i => i < j && !a.got.includes(i) && !x.free.some(p => p[0] === i && p[1] === j)); a.bad = undefined; if (early) { a.slips++; a.bad = j; } else { a.got.push(j); if (a.got.length === a.perm.length) settle(a.slips <= 1); } return true; },
-  nextq() { const g = G(), id = g.queue.shift(); if (!g.at.ok) g.queue.push(id); if (g.queue.length) g.at = deal(g.queue[0]); else { g.over = true; g.at = null; (st.games[g.key] = st.games[g.key] || []).push({ d: today(), ok: g.all - g.miss.length, of: g.all, run: g.best }); } },
+  nextq() { ui = {}; const g = G(), id = g.queue.shift(); if (!g.at.ok) g.queue.push(id); if (g.queue.length) g.at = deal(g.queue[0]); else { g.over = true; g.at = null; (st.games[g.key] = st.games[g.key] || []).push({ d: today(), ok: g.all - g.miss.length, of: g.all, run: g.best }); } },
   peek(d) { ui.peek = +d.j; return true; }, ans(d) { ui.ans[ui.peek] = !!d.ok; ui.peek = undefined; return true; },
   redo() { ui = { only: Object.keys(ui.ans).filter(j => ui.ans[j] === false).map(Number) }; return true; },
   rung() { st.cur.rung = 1; ui = {}; }, lad() { st.cur.lad++; st.cur.rung = 0; ui = {}; },
@@ -285,5 +298,5 @@ document.addEventListener('change', e => {
   if (x.dataset.set && x.value) { const k = x.dataset.set, v = x.type === 'number' ? Math.min(+x.max, Math.max(+x.min, +x.value)) : x.value; st[k] = v; if (diff(st.start, st.exam) < 1) st.exam = plus(st.start, 1); save(); render(true); }
   if ('import' in x.dataset && x.files[0]) x.files[0].text().then(s => { const d = JSON.parse(s); if (d.v !== 1 || !d.subj) throw 0; st = Object.assign(blank(), d); save(); render(); }).catch(() => alert(T().badFile));
 });
-document.addEventListener('keydown', e => { if (e.target.matches('input,button') || e.ctrlKey || e.metaKey) return; const o = $(`[data-key="${e.key.replace(/\W/g, '')}"]`); if (o) { o.click(); return; } const b = e.key === ' ' || e.key === 'Enter' ? $('.acts .main') : null; if (b && (view === 'cards' || view === 'play' || (view === 'session' && ['proof', 'game'].includes(st.cur.step)))) { e.preventDefault(); b.click(); } });
+document.addEventListener('keydown', e => { if (e.target.matches('input,button') || e.ctrlKey || e.metaKey) return; const o = $(`[data-key="${e.key.replace(/\W/g, '')}"]`); if (o) { o.click(); return; } const b = e.key === ' ' || e.key === 'Enter' ? $('.acts .main') : null; if (b && (view === 'cards' || view === 'play' || (view === 'session' && ['proof', 'game', 'recall'].includes(st.cur.step)))) { e.preventDefault(); b.click(); } });
 render();

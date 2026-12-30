@@ -163,7 +163,7 @@ VIZ.add((V, { C, r, t, nf, sub, rad, tan, mix, line, path, poly, rect, circle, d
       const U = { x: [104, 0], y: [-40, 30], z: [0, 104] }, q = (x, y, z) => [148 + x * U.x[0] + y * U.y[0] + z * U.z[0], 34 + x * U.x[1] + y * U.y[1] + z * U.z[1]], same = v.n === v.d, c = same ? C.sig : C.tau;
       const cor = (a, b) => v.n === 'x' ? q(1, a, b) : v.n === 'y' ? q(a, 1, b) : q(a, b, 1), m = cor(.5, .5), d = U[v.d], k = 62 / Math.hypot(...d), E = (a, b) => line(...q(...a), ...q(...b), C.edge, 1.5), tip = [m[0] + d[0] * k, m[1] + d[1] * k];
       let g = poly([cor(0, 0), cor(1, 0), cor(1, 1), cor(0, 1)], '#f3c98a', C.edge, 1.5, '', .75); for (const a of [0, 1]) for (const b of [0, 1]) g += E([0, a, b], [1, a, b]) + E([a, 0, b], [a, 1, b]) + E([a, b, 0], [a, b, 1]);
-      for (const a of ['x', 'y', 'z']) { const [i, j] = U[a], w = 40 / Math.hypot(i, j); g += arrow(312, 60, 312 + i * w, 60 + j * w, C.soft, 1.6) + say(312 + i * w * 1.3, 65 + j * w * 1.3, a, C.soft); }
+      for (const a of ['x', 'y', 'z']) { const [i, j] = U[a], w = 40 / Math.hypot(i, j); g += arrow(312, 38, 312 + i * w, 38 + j * w, C.soft, 1.6) + say(312 + i * w * 1.3, 43 + j * w * 1.3, a, C.soft); }
       return g + arrow(...m, ...tip, c, 4) + dot(...m, 3.5, c) + say(312, 160, (same ? 'σ_' + v.n : 'τ_' + v.n + v.d), c, 'middle', 30);
     },
     out: v => `${t('face perpendicular to', 'fața perpendiculară pe')} ${v.n}, ${t('stress along', 'tensiunea după')} ${v.d} → <b>${v.n === v.d ? sub('σ', v.n) : sub('τ', v.n + v.d)}</b>`,

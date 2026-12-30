@@ -60,9 +60,12 @@ window.VIZ = (() => {
   // ---------- controls ----------
   const state = {}, seen = new Set(), calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; let run = {}, eye;
   const start = d => Object.assign({}, d.more, ...d.c.filter(c => c.k).map(c => ({ [c.k]: c.v })));
+  const def = id => V[id.replace('?', '')]; // "1.16?" = drawing 1.16 used as a question of the idea quiz: own state, no play button, the line of numbers hidden by the styles
+  const mask = (g, hide, put) => hide ? g.replace(/<text [\s\S]*?<\/text>/g, x => new RegExp(hide).test(x.replace(/<[^>]*>|&#8203;/g, '')) ? put && x.replace(/>[\s\S]*/, `>${put}</text>`) : x) : g; // hide = pattern of the labels that would give the answer away
+  const snap = (id, v, { hide, box, put = '?' } = {}) => { const d = V[id], s = Object.assign(start(d), v); if (d.fix) d.fix(s); return `<svg viewBox="${(box || [0, 0, W, d.h]).join(' ')}" aria-hidden="true">${mask(d.draw(s), hide, put)}</svg>`; }; // a still picture in one state
   const paint = (el, id) => {
-    const d = V[id], v = state[id]; if (d.fix) d.fix(v);
-    el.querySelector('.d').innerHTML = d.draw(v); el.querySelector('.out').innerHTML = d.out(v);
+    const d = def(id), v = state[id]; if (d.fix) d.fix(v);
+    el.querySelector('.d').innerHTML = mask(d.draw(v), el.dataset.hide, '?'); el.querySelector('.out').innerHTML = d.out(v);
     if (d.handle) { const [x, y] = d.handle(v), h = el.querySelector('.hd'); h.setAttribute('cx', x); h.setAttribute('cy', y); }
     d.c.forEach((c, i) => {
       if (c.o) el.querySelectorAll(`[data-ch="${i}"]`).forEach(b => b.setAttribute('aria-pressed', b.value === v[c.k]));
@@ -85,14 +88,14 @@ window.VIZ = (() => {
     lang = l; Object.keys(run).forEach(stop); if (eye) eye.disconnect();
     eye = new IntersectionObserver(es => es.forEach(e => { const id = e.target.dataset.viz; if (e.isIntersecting && !seen.has(id)) { seen.add(id); if (V[id].play && !calm && !document.hidden) go(e.target, id, V[id].play); } }), { threshold: .85 });
     root.querySelectorAll('[data-viz]').forEach(el => {
-      const id = el.dataset.viz, d = V[id], v = state[id] = state[id] || start(d);
-      el.innerHTML = `<svg viewBox="0 0 ${W} ${d.h}" aria-hidden="true"><g class="d"></g>${d.handle ? '<circle class="hd" r="17"/>' : ''}</svg><p class="out"></p><div class="ctl">${d.c.map((c, i) => c.o ? `<div class="seg" role="group">${c.l ? `<span>${low(at(c.l))}</span>` : ''}${c.o.map(o => `<button type="button" data-ch="${i}" value="${o[0]}">${low(t(o[1], o[2]))}</button>`).join('')}</div>` : c.k ? `<label class="rg"><span data-lab="${i}">${low(typeof c.l === 'function' ? c.l(v) : at(c.l))}</span><input type="range" data-rg="${i}" min="${c.min}" max="${c.max}" step="${c.step}"><output data-val="${i}"></output></label>` : `<button type="button" data-push="${i}">${at(c.l)}</button>`).join('')}${d.play ? `<button type="button" class="pl"><i></i>${playText}</button>` : ''}</div>`;
+      const id = el.dataset.viz, d = def(id), ask = id.endsWith('?'), v = state[id] = state[id] || start(d);
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${d.h}" aria-hidden="true"><g class="d"></g>${d.handle ? '<circle class="hd" r="17"/>' : ''}</svg><p class="out"></p><div class="ctl">${d.c.map((c, i) => c.o ? `<div class="seg" role="group">${c.l ? `<span>${low(at(c.l))}</span>` : ''}${c.o.map(o => `<button type="button" data-ch="${i}" value="${o[0]}">${low(t(o[1], o[2]))}</button>`).join('')}</div>` : c.k ? `<label class="rg"><span data-lab="${i}">${low(typeof c.l === 'function' ? c.l(v) : at(c.l))}</span><input type="range" data-rg="${i}" min="${c.min}" max="${c.max}" step="${c.step}"><output data-val="${i}"></output></label>` : `<button type="button" data-push="${i}">${at(c.l)}</button>`).join('')}${d.play && !ask ? `<button type="button" class="pl"><i></i>${playText}</button>` : ''}</div>`;
       paint(el, id);
       el.addEventListener('input', e => { const c = d.c[+e.target.dataset.rg]; if (!c) return; stop(id); v[c.k] = +e.target.value; paint(el, id); });
       el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.ch) { stop(id); v[d.c[+b.dataset.ch].k] = b.value; paint(el, id); } else if (b.dataset.push) go(el, id, d.c[+b.dataset.push].to); else if (run[id]) stop(id); else go(el, id, d.play); });
       if (d.handle) { const s = el.querySelector('svg'), h = el.querySelector('.hd'), move = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); d.drag(v, p.x, p.y); paint(el, id); }; h.addEventListener('pointerdown', e => { stop(id); h.setPointerCapture(e.pointerId); h.onpointermove = move; e.preventDefault(); }); h.onpointerup = h.onpointercancel = () => { h.onpointermove = null; }; }
-      if (d.play) eye.observe(el);
+      if (d.play && !ask) eye.observe(el);
     });
   };
-  return { add: f => f(V, tools), has: id => id in V, start, setLang: l => { lang = l; }, mount, ids: () => Object.keys(V), V, state, seen };
+  return { snap, add: f => f(V, tools), has: id => id in V, start, setLang: l => { lang = l; }, mount, ids: () => Object.keys(V), V, state, seen };
 })();
