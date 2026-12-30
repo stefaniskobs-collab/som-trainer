@@ -7,3 +7,5 @@ short-guide.js
 publish.sh
 img/*.png
 webp.js
+viz/
+IDEA-PLAN.md
